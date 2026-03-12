@@ -1,6 +1,6 @@
-from flask import Flask, render_template
+from flask import Flask, jsonify, render_template
 from config import config
-from .extensions import db, login_manager, mail, migrate, csrf, limiter, cache, babel
+from .extensions import db, login_manager, mail, migrate, csrf, limiter, cache, babel, cors
 
 def create_app(config_name='default'):
     """Application factory function."""
@@ -8,16 +8,13 @@ def create_app(config_name='default'):
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
 
-    # Initialize extensions
     from .extensions import init_extensions
     init_extensions(app)
 
-    # Initialize logger
     from .utils.logger import init_app as init_logger
     init_logger(app)
     app.logger.info(f'Starting application with {config_name} config.')
 
-    # Register blueprints
     from .routes.main import main_bp
     from .routes.auth import auth_bp
     from .routes.transactions import transactions_bp
@@ -32,7 +29,9 @@ def create_app(config_name='default'):
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(errors_bp)
 
-    # Register global error handlers
+    # Exempt the /api/v1 blueprint from CSRF — uses Bearer tokens instead
+    csrf.exempt(api_bp)
+
     @app.errorhandler(404)
     def not_found_error(error):
         app.logger.warning(f'404 Not Found: {error}')
@@ -46,7 +45,6 @@ def create_app(config_name='default'):
 
     @app.shell_context_processor
     def make_shell_context():
-        # Lazy import models for shell context
         from .models.user import User
         from .models.transaction import Transaction
         return {'db': db, 'User': User, 'Transaction': Transaction}

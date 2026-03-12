@@ -7,8 +7,8 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_caching import Cache
 from flask_babel import Babel
+from flask_cors import CORS
 
-# Initialize extensions for Flask 3.0 compatibility
 db = SQLAlchemy()
 login_manager = LoginManager()
 mail = Mail()
@@ -17,6 +17,8 @@ csrf = CSRFProtect()
 limiter = Limiter(key_func=get_remote_address, default_limits=["200 per day", "50 per hour"])
 cache = Cache()
 babel = Babel()
+cors = CORS()
+
 
 def init_extensions(app):
     """Initialize all extensions with the Flask app."""
@@ -28,3 +30,4 @@ def init_extensions(app):
     limiter.init_app(app)
     cache.init_app(app)
     babel.init_app(app)
+    cors.init_app(app, resources={r'/api/*': {'origins': '*'}})
