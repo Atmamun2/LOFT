@@ -65,10 +65,12 @@ export const calculateBalanceSheet = (transactions) => {
     }
   });
 
+  const assetsTotal = Object.values(assets).reduce((a, b) => a + b, 0);
+  const liabilitiesTotal = Object.values(liabilities).reduce((a, b) => a + b, 0);
   return {
-    assets: { ...assets, total: Object.values(assets).reduce((a, b) => a + b, 0) },
-    liabilities: { ...liabilities, total: Object.values(liabilities).reduce((a, b) => a + b, 0) },
+    assets: { ...assets, total: assetsTotal },
+    liabilities: { ...liabilities, total: liabilitiesTotal },
     equity: equity,
-    netWorth: assets.total - liabilities.total
+    netWorth: assetsTotal - liabilitiesTotal
   };
 };
